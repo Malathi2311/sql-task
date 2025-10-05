@@ -1,0 +1,80 @@
+SQL TASK 
+
+1.Retrieve all customers who have placed an order in the last 30 days.
+     query:SELECT DISTINCT c.name
+           FROM customers c
+           JOIN orders o ON c.id = o.customer_id
+           WHERE o.order_date >= CURDATE() - INTERVAL 30 DAY;
+       
+2.Get the total amount of all orders placed by each customer.
+    query:SELECT c.name, SUM(o.total_amount) AS total_spent
+          FROM customers c
+          JOIN orders o ON c.id = o.customer_id
+          GROUP BY c.name;
+
+3.Update the price of Product C to 45.00.
+    query:UPDATE products
+          SET price = 45.00
+          WHERE name = 'Product C';
+
+4.Add a new column discount to the products table.
+     query:ALTER TABLE products
+           ADD COLUMN discount DECIMAL(5,2) DEFAULT 0.00;
+
+5.Retrieve the top 3 products with the highest price.
+     query:SELECT name, price
+           FROM products
+           ORDER BY price DESC
+           LIMIT 3;
+
+6.Get the names of customers who have ordered Product A.
+     query:
+        Create order_items table:  CREATE TABLE order_items (
+                                   id INT AUTO_INCREMENT PRIMARY KEY,
+                                   order_id INT,
+                                   product_id INT,
+                                   quantity INT,
+                                   FOREIGN KEY (order_id) REFERENCES orders(id),
+                                   FOREIGN KEY (product_id) REFERENCES products(id)
+                                   );
+        Add data:INSERT INTO order_items (order_id, product_id, quantity) VALUES(1, 1, 2),  
+                 INSERT INTO order_items (order_id, product_id, quantity) VALUES(2, 3, 1),  
+                 INSERT INTO order_items (order_id, product_id, quantity) VALUES(3, 1, 1);  
+ 
+        SELECT DISTINCT c.name
+        FROM customers c
+        JOIN orders o ON c.id = o.customer_id
+        JOIN order_items oi ON o.id = oi.order_id
+        JOIN products p ON oi.product_id = p.id
+        WHERE p.name = 'Product A';
+
+7.Join the orders and customers tables to retrieve the customer's name and order date for each order. 
+       query:SELECT c.name, o.order_date
+             FROM customers c
+             JOIN orders o ON c.id = o.customer_id;
+
+8.Retrieve the orders with a total amount greater than 150.00.
+       query:SELECT * FROM orders WHERE total_amount > 150.00;
+
+9.Normalize the database by creating a separate table for order items and updating the orders table to reference the order_items table.
+       query:SELECT 
+             o.id AS order_id,
+             c.name AS customer_name,
+             SUM(p.price * oi.quantity) AS total_amount
+             FROM orders o
+             JOIN customers c ON o.customer_id = c.id
+             JOIN order_items oi ON o.id = oi.order_id
+             JOIN products p ON oi.product_id = p.id
+             GROUP BY o.id, c.name;
+
+10.Retrieve the average total of all orders.
+       query:SELECT AVG(total_amount) AS average_order
+             FROM orders;
+
+
+
+
+
+           
+
+
